@@ -32,7 +32,7 @@ public class VentanaPrincipal extends JFrame {
         this.gestorAcceso = gestorAcceso;
 
         setTitle("Inventario de productos");
-        setSize(560, 460);
+        setSize(560, 400);
         setResizable(false);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -78,18 +78,6 @@ public class VentanaPrincipal extends JFrame {
         // Boton 5: Salir
         JButton botonSalir = crearBotonMenu("  Salir", IconosSimples.crearIconoSalir(), 30, 298, 130);
         panelFondo.add(botonSalir);
-
-        // Pie de ventana
-        JLabel etiquetaPie1 = new JLabel("Proyecto de Inventario de Bodega - Taller de Programacion UTP.");
-        etiquetaPie1.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaPie1.setBounds(30, 368, 480, 18);
-        panelFondo.add(etiquetaPie1);
-
-        JLabel etiquetaPie2 = new JLabel("Almacenamiento con arreglos y archivos de texto (data/inventario_productos.txt).");
-        etiquetaPie2.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        etiquetaPie2.setForeground(new Color(90, 90, 90));
-        etiquetaPie2.setBounds(30, 388, 480, 18);
-        panelFondo.add(etiquetaPie2);
 
         // Eventos de cada boton
         botonCrear.addActionListener(new ActionListener() {

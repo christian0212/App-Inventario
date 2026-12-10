@@ -1,7 +1,7 @@
 package vista;
 
-import controlador.GestorInventario;
-import util.GestorArchivos;
+import controlador.GestorAcceso;
+import util.ArchivoClave;
 import util.Validador;
 
 import javax.swing.JButton;
@@ -19,14 +19,14 @@ import java.awt.event.ActionListener;
 // Ventana simple para cambiar la clave de ingreso al sistema
 public class VentanaCambiarClave extends JDialog {
 
-    private GestorInventario gestor;
+    private GestorAcceso gestorAcceso;
     private JPasswordField campoClaveActual;
     private JPasswordField campoClaveNueva;
     private JPasswordField campoConfirmarClave;
 
-    public VentanaCambiarClave(JFrame ventanaPadre, GestorInventario gestor) {
+    public VentanaCambiarClave(JFrame ventanaPadre, GestorAcceso gestorAcceso) {
         super(ventanaPadre, "Cambiar clave", true);
-        this.gestor = gestor;
+        this.gestorAcceso = gestorAcceso;
 
         setSize(400, 320);
         setResizable(false);
@@ -126,9 +126,9 @@ public class VentanaCambiarClave extends JDialog {
             return;
         }
 
-        boolean cambiada = gestor.cambiarClave(claveActual, claveNueva);
+        boolean cambiada = gestorAcceso.cambiarClave(claveActual, claveNueva);
         if (cambiada) {
-            GestorArchivos.guardarClave(gestor);
+            ArchivoClave.guardar(gestorAcceso);
             JOptionPane.showMessageDialog(
                     this,
                     "Clave actualizada correctamente.",

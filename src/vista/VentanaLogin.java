@@ -1,6 +1,6 @@
 package vista;
 
-import controlador.GestorInventario;
+import controlador.GestorAcceso;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -16,12 +16,12 @@ import java.awt.event.ActionListener;
 // Ventana inicial para pedir la clave antes de abrir el menu principal
 public class VentanaLogin extends JDialog {
 
-    private GestorInventario gestor;
+    private GestorAcceso gestorAcceso;
     private JPasswordField campoClave;
     private boolean accesoCorrecto;
 
-    public VentanaLogin(GestorInventario gestor) {
-        this.gestor = gestor;
+    public VentanaLogin(GestorAcceso gestorAcceso) {
+        this.gestorAcceso = gestorAcceso;
         this.accesoCorrecto = false;
 
         setTitle("Acceso al sistema");
@@ -97,7 +97,7 @@ public class VentanaLogin extends JDialog {
     private void validarIngreso() {
         String claveEscrita = new String(campoClave.getPassword());
 
-        if (gestor.verificarClave(claveEscrita)) {
+        if (gestorAcceso.verificarClave(claveEscrita)) {
             accesoCorrecto = true;
             dispose();
         } else {

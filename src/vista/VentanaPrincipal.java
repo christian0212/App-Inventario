@@ -1,7 +1,10 @@
 package vista;
 
-import controlador.GestorInventario;
-import util.GestorArchivos;
+import controlador.GestorAcceso;
+import controlador.GestorProductos;
+import controlador.GestorStock;
+import util.ArchivoClave;
+import util.ArchivoProductos;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -19,10 +22,14 @@ import java.awt.event.WindowEvent;
 // Ventana principal del programa con el menu de opciones
 public class VentanaPrincipal extends JFrame {
 
-    private GestorInventario gestor;
+    private GestorProductos gestorProductos;
+    private GestorStock gestorStock;
+    private GestorAcceso gestorAcceso;
 
-    public VentanaPrincipal(GestorInventario gestor) {
-        this.gestor = gestor;
+    public VentanaPrincipal(GestorProductos gestorProductos, GestorStock gestorStock, GestorAcceso gestorAcceso) {
+        this.gestorProductos = gestorProductos;
+        this.gestorStock = gestorStock;
+        this.gestorAcceso = gestorAcceso;
 
         setTitle("Inventario de productos");
         setSize(560, 460);
@@ -88,7 +95,7 @@ public class VentanaPrincipal extends JFrame {
         botonCrear.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                VentanaCrearProducto ventanaCrear = new VentanaCrearProducto(VentanaPrincipal.this, gestor);
+                VentanaCrearProducto ventanaCrear = new VentanaCrearProducto(VentanaPrincipal.this, gestorProductos);
                 ventanaCrear.setVisible(true);
             }
         });
@@ -96,7 +103,7 @@ public class VentanaPrincipal extends JFrame {
         botonConsultar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                VentanaConsultarEditar ventanaEditar = new VentanaConsultarEditar(VentanaPrincipal.this, gestor);
+                VentanaConsultarEditar ventanaEditar = new VentanaConsultarEditar(VentanaPrincipal.this, gestorProductos);
                 ventanaEditar.setVisible(true);
             }
         });
@@ -104,7 +111,8 @@ public class VentanaPrincipal extends JFrame {
         botonGestionar.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                VentanaGestionarInventario ventanaGestion = new VentanaGestionarInventario(VentanaPrincipal.this, gestor);
+                VentanaGestionarInventario ventanaGestion = new VentanaGestionarInventario(
+                        VentanaPrincipal.this, gestorProductos, gestorStock);
                 ventanaGestion.setVisible(true);
             }
         });
@@ -112,7 +120,7 @@ public class VentanaPrincipal extends JFrame {
         botonCambiarClave.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                VentanaCambiarClave ventanaClave = new VentanaCambiarClave(VentanaPrincipal.this, gestor);
+                VentanaCambiarClave ventanaClave = new VentanaCambiarClave(VentanaPrincipal.this, gestorAcceso);
                 ventanaClave.setVisible(true);
             }
         });
@@ -153,8 +161,8 @@ public class VentanaPrincipal extends JFrame {
         );
 
         if (respuesta == JOptionPane.YES_OPTION) {
-            GestorArchivos.guardarProductos(gestor);
-            GestorArchivos.guardarClave(gestor);
+            ArchivoProductos.guardar(gestorProductos);
+            ArchivoClave.guardar(gestorAcceso);
             dispose();
             System.exit(0);
         }

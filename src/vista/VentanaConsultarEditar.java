@@ -1,8 +1,8 @@
 package vista;
 
-import controlador.GestorInventario;
+import controlador.GestorProductos;
 import modelo.Producto;
-import util.GestorArchivos;
+import util.ArchivoProductos;
 import util.Validador;
 
 import javax.swing.JButton;
@@ -27,7 +27,7 @@ import java.awt.event.ActionListener;
 // Ventana para buscar productos en el arreglo y editar sus datos
 public class VentanaConsultarEditar extends JDialog {
 
-    private GestorInventario gestor;
+    private GestorProductos gestorProductos;
     private JTextField campoBuscar;
     private DefaultTableModel modeloTabla;
     private JTable tablaProductos;
@@ -39,9 +39,9 @@ public class VentanaConsultarEditar extends JDialog {
 
     private int codigoSeleccionado;
 
-    public VentanaConsultarEditar(JFrame ventanaPadre, GestorInventario gestor) {
+    public VentanaConsultarEditar(JFrame ventanaPadre, GestorProductos gestorProductos) {
         super(ventanaPadre, "Consultar y editar productos", true);
-        this.gestor = gestor;
+        this.gestorProductos = gestorProductos;
         this.codigoSeleccionado = -1;
 
         setSize(620, 480);
@@ -127,7 +127,7 @@ public class VentanaConsultarEditar extends JDialog {
         etiquetaTipo.setBounds(310, 305, 80, 24);
         panelFondo.add(etiquetaTipo);
 
-        comboTipo = new JComboBox<>(GestorInventario.TIPOS_PRODUCTO);
+        comboTipo = new JComboBox<>(GestorProductos.TIPOS_PRODUCTO);
         comboTipo.setBounds(392, 305, 190, 25);
         panelFondo.add(comboTipo);
 
@@ -185,7 +185,7 @@ public class VentanaConsultarEditar extends JDialog {
     // Llena la tabla con los productos que coinciden con el texto de busqueda
     private void cargarTabla(String texto) {
         modeloTabla.setRowCount(0);
-        Producto[] resultados = gestor.buscarPorNombre(texto);
+        Producto[] resultados = gestorProductos.buscarPorNombre(texto);
 
         for (int i = 0; i < resultados.length; i++) {
             Producto p = resultados[i];
@@ -242,9 +242,9 @@ public class VentanaConsultarEditar extends JDialog {
             return;
         }
 
-        boolean actualizado = gestor.editarProducto(codigoSeleccionado, nombre, descripcion, proveedor, tipo);
+        boolean actualizado = gestorProductos.editarProducto(codigoSeleccionado, nombre, descripcion, proveedor, tipo);
         if (actualizado) {
-            GestorArchivos.guardarProductos(gestor);
+            ArchivoProductos.guardar(gestorProductos);
             cargarTabla(campoBuscar.getText());
             JOptionPane.showMessageDialog(
                     this,

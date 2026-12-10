@@ -1,8 +1,9 @@
 package vista;
 
-import controlador.GestorInventario;
+import controlador.GestorProductos;
+import controlador.GestorStock;
 import modelo.Producto;
-import util.GestorArchivos;
+import util.ArchivoProductos;
 import util.Validador;
 
 import javax.swing.JButton;
@@ -24,15 +25,17 @@ import java.awt.event.ActionListener;
 // Ventana para ver todos los productos agregados, actualizar stock y borrar productos
 public class VentanaGestionarInventario extends JDialog {
 
-    private GestorInventario gestor;
+    private GestorProductos gestorProductos;
+    private GestorStock gestorStock;
     private DefaultTableModel modeloTabla;
     private JTable tablaInventario;
     private JTextField campoCantidad;
     private JLabel etiquetaTotal;
 
-    public VentanaGestionarInventario(JFrame ventanaPadre, GestorInventario gestor) {
+    public VentanaGestionarInventario(JFrame ventanaPadre, GestorProductos gestorProductos, GestorStock gestorStock) {
         super(ventanaPadre, "Gestionar Inventario", true);
-        this.gestor = gestor;
+        this.gestorProductos = gestorProductos;
+        this.gestorStock = gestorStock;
 
         setSize(660, 445);
         setResizable(false);
@@ -75,9 +78,9 @@ public class VentanaGestionarInventario extends JDialog {
         scrollTabla.setBounds(24, 82, 598, 210);
         panelFondo.add(scrollTabla);
 
-        etiquetaTotal = new JLabel("Total de productos registrados: 0");
+        etiquetaTotal = new JLabel("Productos: 0");
         etiquetaTotal.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaTotal.setBounds(24, 298, 300, 20);
+        etiquetaTotal.setBounds(24, 298, 480, 20);
         panelFondo.add(etiquetaTotal);
 
         // Controles para modificar stock o borrar el producto seleccionado
@@ -141,8 +144,8 @@ public class VentanaGestionarInventario extends JDialog {
     private void cargarTablaInventario() {
         modeloTabla.setRowCount(0);
 
-        for (int i = 0; i < gestor.getTotalProductos(); i++) {
-            Producto p = gestor.obtenerProductoEn(i);
+        for (int i = 0; i < gestorProductos.getTotalProductos(); i++) {
+            Producto p = gestorProductos.obtenerProductoEn(i);
             Object[] fila = {
                     p.getCodigo(),
                     p.getNombre(),
@@ -154,7 +157,8 @@ public class VentanaGestionarInventario extends JDialog {
             modeloTabla.addRow(fila);
         }
 
-        etiquetaTotal.setText("Total de productos registrados: " + gestor.getTotalProductos());
+        etiquetaTotal.setText("Productos: " + gestorProductos.getTotalProductos()
+                + "   |   Unidades totales en stock: " + gestorStock.calcularTotalUnidades());
     }
 
     // Suma o resta unidades al producto seleccionado segun el parametro sumar
@@ -185,13 +189,13 @@ public class VentanaGestionarInventario extends JDialog {
         boolean exito;
 
         if (sumar) {
-            exito = gestor.agregarStock(codigo, cantidad);
+            exito = gestorStock.agregarStock(codigo, cantidad);
         } else {
-            exito = gestor.quitarStock(codigo, cantidad);
+            exito = gestorStock.quitarStock(codigo, cantidad);
         }
 
         if (exito) {
-            GestorArchivos.guardarProductos(gestor);
+            ArchivoProductos.guardar(gestorProductos);
             campoCantidad.setText("");
             cargarTablaInventario();
         } else {
@@ -228,8 +232,8 @@ public class VentanaGestionarInventario extends JDialog {
         );
 
         if (confirmar == JOptionPane.YES_OPTION) {
-            if (gestor.eliminarProducto(codigo)) {
-                GestorArchivos.guardarProductos(gestor);
+            if (gestorProductos.eliminarProducto(codigo)) {
+                ArchivoProductos.guardar(gestorProductos);
                 cargarTablaInventario();
                 JOptionPane.showMessageDialog(
                         this,

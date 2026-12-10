@@ -1,7 +1,10 @@
 package principal;
 
-import controlador.GestorInventario;
-import util.GestorArchivos;
+import controlador.GestorAcceso;
+import controlador.GestorProductos;
+import controlador.GestorStock;
+import util.ArchivoClave;
+import util.ArchivoProductos;
 import vista.VentanaLogin;
 import vista.VentanaPrincipal;
 
@@ -11,25 +14,29 @@ import javax.swing.UIManager;
 public class Main {
 
     public static void main(String[] args) {
-        // Usamos el estilo clasico del sistema operativo (Windows) para que los botones se vean limpios
+        // Activamos el estilo clasico de Windows para que los botones se vean simples y limpios
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             System.out.println("Se usara el estilo por defecto de Java.");
         }
 
-        // Creamos el gestor y cargamos los productos y la clave desde la carpeta data
-        GestorInventario gestor = new GestorInventario();
-        GestorArchivos.cargarProductos(gestor);
-        GestorArchivos.cargarClave(gestor);
+        // Creamos los controladores separados por responsabilidad
+        GestorProductos gestorProductos = new GestorProductos();
+        GestorStock gestorStock = new GestorStock(gestorProductos);
+        GestorAcceso gestorAcceso = new GestorAcceso();
 
-        // Primero pedimos la clave en la ventana de acceso
-        VentanaLogin login = new VentanaLogin(gestor);
+        // Cargamos los datos guardados en la carpeta data
+        ArchivoProductos.cargar(gestorProductos);
+        ArchivoClave.cargar(gestorAcceso);
+
+        // Pedimos la clave antes de entrar al menu
+        VentanaLogin login = new VentanaLogin(gestorAcceso);
         login.setVisible(true);
 
-        // Si la clave fue correcta, abrimos el menu principal
+        // Si el ingreso fue correcto, abrimos la ventana principal
         if (login.isAccesoCorrecto()) {
-            VentanaPrincipal ventana = new VentanaPrincipal(gestor);
+            VentanaPrincipal ventana = new VentanaPrincipal(gestorProductos, gestorStock, gestorAcceso);
             ventana.setVisible(true);
         } else {
             System.exit(0);

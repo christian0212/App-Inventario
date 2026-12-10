@@ -1,7 +1,7 @@
 package vista;
 
-import controlador.GestorInventario;
-import util.GestorArchivos;
+import controlador.GestorProductos;
+import util.ArchivoProductos;
 import util.Validador;
 
 import javax.swing.JButton;
@@ -20,15 +20,15 @@ import java.awt.event.ActionListener;
 // Ventana emergente para registrar un nuevo producto en el arreglo
 public class VentanaCrearProducto extends JDialog {
 
-    private GestorInventario gestor;
+    private GestorProductos gestorProductos;
     private JTextField campoNombre;
     private JTextField campoDescripcion;
     private JTextField campoProveedor;
     private JComboBox<String> comboTipo;
 
-    public VentanaCrearProducto(JFrame ventanaPadre, GestorInventario gestor) {
+    public VentanaCrearProducto(JFrame ventanaPadre, GestorProductos gestorProductos) {
         super(ventanaPadre, "Registro de productos", true);
-        this.gestor = gestor;
+        this.gestorProductos = gestorProductos;
 
         setSize(415, 375);
         setResizable(false);
@@ -94,7 +94,7 @@ public class VentanaCrearProducto extends JDialog {
         etiquetaTipo.setBounds(40, 228, 95, 24);
         panelFondo.add(etiquetaTipo);
 
-        comboTipo = new JComboBox<>(GestorInventario.TIPOS_PRODUCTO);
+        comboTipo = new JComboBox<>(GestorProductos.TIPOS_PRODUCTO);
         comboTipo.setBounds(142, 228, 215, 25);
         panelFondo.add(comboTipo);
 
@@ -139,9 +139,9 @@ public class VentanaCrearProducto extends JDialog {
             return;
         }
 
-        boolean seAgrego = gestor.agregarProducto(nombre, descripcion, proveedor, tipo);
+        boolean seAgrego = gestorProductos.agregarProducto(nombre, descripcion, proveedor, tipo);
         if (seAgrego) {
-            GestorArchivos.guardarProductos(gestor);
+            ArchivoProductos.guardar(gestorProductos);
             JOptionPane.showMessageDialog(
                     this,
                     "Producto registrado correctamente.",
@@ -152,7 +152,7 @@ public class VentanaCrearProducto extends JDialog {
         } else {
             JOptionPane.showMessageDialog(
                     this,
-                    "El arreglo de productos esta lleno (maximo " + GestorInventario.CAPACIDAD_MAXIMA + ").",
+                    "El arreglo de productos esta lleno (maximo " + GestorProductos.CAPACIDAD_MAXIMA + ").",
                     "Limite alcanzado",
                     JOptionPane.ERROR_MESSAGE
             );

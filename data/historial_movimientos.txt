@@ -1,0 +1,13 @@
+# id;fecha;tipo;codigoProducto;nombreProducto;cantidad;observacion
+1;01/12/2026 08:30;ENTRADA;PROD-001;Arroz Costeno 1kg;40;Compra inicial de mes
+2;01/12/2026 09:15;ENTRADA;PROD-005;Leche Gloria Azul 400g;50;Pedido semanal Gloria
+3;02/12/2026 11:20;SALIDA;PROD-001;Arroz Costeno 1kg;6;Venta en mostrador
+4;02/12/2026 14:05;SALIDA;PROD-005;Leche Gloria Azul 400g;8;Venta mayorista vecino
+5;03/12/2026 10:10;ENTRADA;PROD-008;Inca Kola 1.5L;30;Reposicion refrigeradora
+6;04/12/2026 16:40;SALIDA;PROD-008;Inca Kola 1.5L;6;Venta tarde
+7;05/12/2026 09:00;ENTRADA;PROD-002;Aceite Primor 1L;15;Compra distribuidor
+8;06/12/2026 17:30;SALIDA;PROD-002;Aceite Primor 1L;9;Alta demanda fin de semana
+9;07/12/2026 12:15;SALIDA;PROD-004;Azucar Rubia Cartavio 1kg;12;Se agoto stock en oferta
+10;08/12/2026 15:45;SALIDA;PROD-014;Papas Lays Clasicas;10;Venta escolar
+11;09/12/2026 09:30;ENTRADA;PROD-009;Agua San Luis 625ml;24;Reposicion verano
+12;09/12/2026 18:10;SALIDA;PROD-012;Lejia Clorox 1L;5;Venta hogar

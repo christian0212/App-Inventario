@@ -1,117 +1,93 @@
 package util;
 
 import controlador.GestorInventario;
-import modelo.Movimiento;
 import modelo.Producto;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 
-/**
- * Gestiona la persistencia del inventario y movimientos en archivos de texto (.txt)
- * separados por punto y coma ";".
- * Aplica los temas del silabo (Semanas 16 a 18): Excepciones (try-catch-finally)
- * y manejo de archivos con la clase File, BufferedReader y PrintWriter.
- */
+// Clase encargada de leer y guardar los datos en archivos de texto (Clase File)
 public class GestorArchivos {
 
-    public static final String CARPETA_DATA = "data";
-    public static final String ARCHIVO_PRODUCTOS = CARPETA_DATA + File.separator + "inventario_productos.txt";
-    public static final String ARCHIVO_MOVIMIENTOS = CARPETA_DATA + File.separator + "historial_movimientos.txt";
-    public static final String ARCHIVO_REPORTE_FALTANTES = CARPETA_DATA + File.separator + "reporte_faltantes.txt";
+    private static final String CARPETA_DATA = "data";
+    private static final String RUTA_PRODUCTOS = CARPETA_DATA + File.separator + "inventario_productos.txt";
+    private static final String RUTA_CLAVE = CARPETA_DATA + File.separator + "clave.txt";
 
-    /**
-     * Verifica la existencia de la carpeta data/ usando la clase File y la crea si no existe.
-     */
-    public static void asegurarCarpetaDatos() {
+    // Crea la carpeta data si todavia no existe
+    public static void crearCarpetaSiNoExiste() {
         File carpeta = new File(CARPETA_DATA);
         if (!carpeta.exists()) {
             carpeta.mkdirs();
         }
     }
 
-    /**
-     * Carga el catalogo de productos desde data/inventario_productos.txt hacia arreglos 1D.
-     */
-    public static int cargarProductos(GestorInventario gestor) {
-        asegurarCarpetaDatos();
-        File archivo = new File(ARCHIVO_PRODUCTOS);
-        if (!archivo.exists() || !archivo.isFile()) {
-            return 0;
+    // Lee los productos guardados en inventario_productos.txt y los mete al arreglo
+    public static void cargarProductos(GestorInventario gestor) {
+        crearCarpetaSiNoExiste();
+        File archivo = new File(RUTA_PRODUCTOS);
+
+        if (!archivo.exists()) {
+            return;
         }
 
-        Producto[] temporal = new Producto[GestorInventario.MAX_PRODUCTOS];
-        int contador = 0;
         BufferedReader lector = null;
-
         try {
-            lector = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8));
+            lector = new BufferedReader(new FileReader(archivo));
             String linea;
-            while ((linea = lector.readLine()) != null && contador < GestorInventario.MAX_PRODUCTOS) {
-                String limpia = linea.trim();
-                if (limpia.isEmpty() || limpia.startsWith("#")) {
+
+            while ((linea = lector.readLine()) != null) {
+                if (linea.trim().isEmpty()) {
                     continue;
                 }
-                String[] partes = limpia.split(";");
-                if (partes.length >= 7) {
-                    try {
-                        String codigo = partes[0].trim();
-                        String nombre = partes[1].trim();
-                        String categoria = partes[2].trim();
-                        double precio = Double.parseDouble(partes[3].trim());
-                        int stock = Integer.parseInt(partes[4].trim());
-                        int stockMinimo = Integer.parseInt(partes[5].trim());
-                        String proveedor = partes[6].trim();
-                        int fila = partes.length >= 9 ? Integer.parseInt(partes[7].trim()) : -1;
-                        int columna = partes.length >= 9 ? Integer.parseInt(partes[8].trim()) : -1;
 
-                        temporal[contador] = new Producto(
-                                codigo, nombre, categoria, precio, stock, stockMinimo, proveedor, fila, columna
-                        );
-                        contador++;
-                    } catch (NumberFormatException ex) {
-                        System.err.println("Linea de producto ignorada por formato invalido: " + limpia);
-                    }
+                // Separamos cada dato usando el punto y coma
+                String[] partes = linea.split(";");
+                if (partes.length == 6) {
+                    int codigo = Integer.parseInt(partes[0].trim());
+                    String nombre = partes[1].trim();
+                    String descripcion = partes[2].trim();
+                    String proveedor = partes[3].trim();
+                    String tipo = partes[4].trim();
+                    int stock = Integer.parseInt(partes[5].trim());
+
+                    Producto producto = new Producto(codigo, nombre, descripcion, proveedor, tipo, stock);
+                    gestor.cargarProductoDesdeArchivo(producto);
                 }
             }
-            gestor.cargarProductos(temporal, contador);
-        } catch (IOException e) {
-            throw new RuntimeException("Error al leer " + ARCHIVO_PRODUCTOS + ": " + e.getMessage(), e);
+        } catch (IOException | NumberFormatException e) {
+            System.out.println("Error al leer el archivo de productos: " + e.getMessage());
         } finally {
+            // Cerramos el lector al terminar
             if (lector != null) {
                 try {
                     lector.close();
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    System.out.println("No se pudo cerrar el archivo.");
                 }
             }
         }
-        return contador;
     }
 
-    /**
-     * Guarda el catalogo de productos en data/inventario_productos.txt separado por ";".
-     */
+    // Guarda todos los productos del arreglo en inventario_productos.txt
     public static void guardarProductos(GestorInventario gestor) {
-        asegurarCarpetaDatos();
-        File archivo = new File(ARCHIVO_PRODUCTOS);
+        crearCarpetaSiNoExiste();
+        File archivo = new File(RUTA_PRODUCTOS);
         PrintWriter escritor = null;
 
         try {
-            escritor = new PrintWriter(new OutputStreamWriter(new FileOutputStream(archivo), StandardCharsets.UTF_8));
-            escritor.println("# codigo;nombre;categoria;precio;stock;stockMinimo;proveedor;fila;columna");
-            Producto[] lista = gestor.obtenerProductos();
-            for (int i = 0; i < lista.length; i++) {
-                escritor.println(lista[i].aLineaArchivo());
+            escritor = new PrintWriter(new FileWriter(archivo));
+
+            // Recorremos el arreglo y escribimos una linea por cada producto
+            for (int i = 0; i < gestor.getTotalProductos(); i++) {
+                Producto producto = gestor.obtenerProductoEn(i);
+                escritor.println(producto.convertirALinea());
             }
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar " + ARCHIVO_PRODUCTOS + ": " + e.getMessage(), e);
+            System.out.println("Error al guardar los productos: " + e.getMessage());
         } finally {
             if (escritor != null) {
                 escritor.close();
@@ -119,93 +95,50 @@ public class GestorArchivos {
         }
     }
 
-    /**
-     * Carga el historial de movimientos desde data/historial_movimientos.txt.
-     */
-    public static int cargarMovimientos(GestorInventario gestor) {
-        asegurarCarpetaDatos();
-        File archivo = new File(ARCHIVO_MOVIMIENTOS);
-        if (!archivo.exists() || !archivo.isFile()) {
-            return 0;
+    // Lee la clave guardada en data/clave.txt si existe
+    public static void cargarClave(GestorInventario gestor) {
+        crearCarpetaSiNoExiste();
+        File archivo = new File(RUTA_CLAVE);
+
+        if (!archivo.exists()) {
+            return;
         }
 
-        Movimiento[] temporal = new Movimiento[GestorInventario.MAX_MOVIMIENTOS];
-        int contador = 0;
         BufferedReader lector = null;
-
         try {
-            lector = new BufferedReader(new InputStreamReader(new FileInputStream(archivo), StandardCharsets.UTF_8));
-            String linea;
-            while ((linea = lector.readLine()) != null && contador < GestorInventario.MAX_MOVIMIENTOS) {
-                String limpia = linea.trim();
-                if (limpia.isEmpty() || limpia.startsWith("#")) {
-                    continue;
-                }
-                String[] partes = limpia.split(";");
-                if (partes.length >= 6) {
-                    try {
-                        int id = Integer.parseInt(partes[0].trim());
-                        String fecha = partes[1].trim();
-                        String tipo = partes[2].trim();
-                        String codigoProducto = partes[3].trim();
-                        String nombreProducto = partes[4].trim();
-                        int cantidad = Integer.parseInt(partes[5].trim());
-                        String observacion = partes.length >= 7 ? partes[6].trim() : "";
-
-                        temporal[contador] = new Movimiento(
-                                id, fecha, tipo, codigoProducto, nombreProducto, cantidad, observacion
-                        );
-                        contador++;
-                    } catch (NumberFormatException ex) {
-                        System.err.println("Linea de movimiento ignorada por formato invalido: " + limpia);
-                    }
-                }
+            lector = new BufferedReader(new FileReader(archivo));
+            String linea = lector.readLine();
+            if (linea != null && !linea.trim().isEmpty()) {
+                gestor.setClaveSistema(linea.trim());
             }
-            gestor.cargarMovimientos(temporal, contador);
         } catch (IOException e) {
-            throw new RuntimeException("Error al leer " + ARCHIVO_MOVIMIENTOS + ": " + e.getMessage(), e);
+            System.out.println("Error al leer la clave: " + e.getMessage());
         } finally {
             if (lector != null) {
                 try {
                     lector.close();
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    System.out.println("No se pudo cerrar el archivo de clave.");
                 }
             }
         }
-        return contador;
     }
 
-    /**
-     * Guarda el historial de movimientos en data/historial_movimientos.txt.
-     */
-    public static void guardarMovimientos(GestorInventario gestor) {
-        asegurarCarpetaDatos();
-        File archivo = new File(ARCHIVO_MOVIMIENTOS);
+    // Guarda la clave actual en data/clave.txt
+    public static void guardarClave(GestorInventario gestor) {
+        crearCarpetaSiNoExiste();
+        File archivo = new File(RUTA_CLAVE);
         PrintWriter escritor = null;
 
         try {
-            escritor = new PrintWriter(new OutputStreamWriter(new FileOutputStream(archivo), StandardCharsets.UTF_8));
-            escritor.println("# id;fecha;tipo;codigoProducto;nombreProducto;cantidad;observacion");
-            Movimiento[] lista = gestor.obtenerMovimientos();
-            for (int i = 0; i < lista.length; i++) {
-                escritor.println(lista[i].aLineaArchivo());
-            }
+            escritor = new PrintWriter(new FileWriter(archivo));
+            escritor.println(gestor.getClaveSistema());
         } catch (IOException e) {
-            throw new RuntimeException("Error al guardar " + ARCHIVO_MOVIMIENTOS + ": " + e.getMessage(), e);
+            System.out.println("Error al guardar la clave: " + e.getMessage());
         } finally {
             if (escritor != null) {
                 escritor.close();
             }
         }
-    }
-
-    public static void cargarTodo(GestorInventario gestor) {
-        cargarProductos(gestor);
-        cargarMovimientos(gestor);
-    }
-
-    public static void guardarTodo(GestorInventario gestor) {
-        guardarProductos(gestor);
-        guardarMovimientos(gestor);
     }
 }

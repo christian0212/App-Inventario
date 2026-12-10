@@ -2,55 +2,37 @@ package principal;
 
 import controlador.GestorInventario;
 import util.GestorArchivos;
+import vista.VentanaLogin;
 import vista.VentanaPrincipal;
 
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
-/**
- * Punto de entrada principal del Sistema de Inventario de Bodega.
- * Configura el estilo visual moderno (FlatLaf Dark si esta disponible en lib/)
- * carga la persistencia en data/ y abre la interfaz grafica Swing.
- */
+// Clase principal desde donde arranca el programa
 public class Main {
 
     public static void main(String[] args) {
-        configurarAparienciaVisual();
-
-        final GestorInventario gestor = new GestorInventario();
-        GestorArchivos.cargarTodo(gestor);
-
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                VentanaPrincipal ventana = new VentanaPrincipal(gestor);
-                ventana.setVisible(true);
-            }
-        });
-    }
-
-    /**
-     * Activa FlatLaf Dark de forma segura; si no esta en el classpath usa Nimbus.
-     */
-    private static void configurarAparienciaVisual() {
+        // Usamos el estilo clasico del sistema operativo (Windows) para que los botones se vean limpios
         try {
-            Class<?> flatDark = Class.forName("com.formdev.flatlaf.FlatDarkLaf");
-            flatDark.getMethod("setup").invoke(null);
-            UIManager.put("Button.arc", 10);
-            UIManager.put("Component.arc", 10);
-            UIManager.put("TextComponent.arc", 8);
-            UIManager.put("ProgressBar.arc", 10);
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
-            try {
-                UIManager.LookAndFeelInfo[] instalados = UIManager.getInstalledLookAndFeels();
-                for (int i = 0; i < instalados.length; i++) {
-                    if ("Nimbus".equals(instalados[i].getName())) {
-                        UIManager.setLookAndFeel(instalados[i].getClassName());
-                        break;
-                    }
-                }
-            } catch (Exception ignored) {
-            }
+            System.out.println("Se usara el estilo por defecto de Java.");
+        }
+
+        // Creamos el gestor y cargamos los productos y la clave desde la carpeta data
+        GestorInventario gestor = new GestorInventario();
+        GestorArchivos.cargarProductos(gestor);
+        GestorArchivos.cargarClave(gestor);
+
+        // Primero pedimos la clave en la ventana de acceso
+        VentanaLogin login = new VentanaLogin(gestor);
+        login.setVisible(true);
+
+        // Si la clave fue correcta, abrimos el menu principal
+        if (login.isAccesoCorrecto()) {
+            VentanaPrincipal ventana = new VentanaPrincipal(gestor);
+            ventana.setVisible(true);
+        } else {
+            System.exit(0);
         }
     }
 }

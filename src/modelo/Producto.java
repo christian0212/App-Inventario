@@ -1,52 +1,32 @@
 package modelo;
 
-/**
- * Representa un producto dentro del inventario de la bodega.
- * Aplica los conceptos de Programacion Orientada a Objetos (Semanas 12 y 13):
- * encapsulamiento, atributos privados, sobrecarga de constructores y metodos de instancia.
- */
+// Clase que representa a un producto del inventario (POO)
 public class Producto {
 
-    public static final String ESTADO_OPTIMO = "OPTIMO";
-    public static final String ESTADO_BAJO = "STOCK BAJO";
-    public static final String ESTADO_AGOTADO = "AGOTADO";
-
-    private String codigo;
+    // Atributos privados del producto
+    private int codigo;
     private String nombre;
-    private String categoria;
-    private double precio;
-    private int stock;
-    private int stockMinimo;
+    private String descripcion;
     private String proveedor;
-    private int fila;
-    private int columna;
+    private String tipo;
+    private int stock;
 
-    public Producto(String codigo, String nombre, String categoria, double precio,
-                    int stock, int stockMinimo, String proveedor, int fila, int columna) {
+    // Constructor para crear un producto con todos sus datos
+    public Producto(int codigo, String nombre, String descripcion, String proveedor, String tipo, int stock) {
         this.codigo = codigo;
         this.nombre = nombre;
-        this.categoria = categoria;
-        this.precio = precio;
-        this.stock = stock;
-        this.stockMinimo = stockMinimo;
+        this.descripcion = descripcion;
         this.proveedor = proveedor;
-        this.fila = fila;
-        this.columna = columna;
+        this.tipo = tipo;
+        this.stock = stock;
     }
 
-    /**
-     * Constructor sobrecargado para crear productos sin ubicacion asignada en estanteria.
-     */
-    public Producto(String codigo, String nombre, String categoria, double precio,
-                    int stock, int stockMinimo, String proveedor) {
-        this(codigo, nombre, categoria, precio, stock, stockMinimo, proveedor, -1, -1);
-    }
-
-    public String getCodigo() {
+    // Metodos get y set para leer y modificar cada atributo
+    public int getCodigo() {
         return codigo;
     }
 
-    public void setCodigo(String codigo) {
+    public void setCodigo(int codigo) {
         this.codigo = codigo;
     }
 
@@ -58,36 +38,12 @@ public class Producto {
         this.nombre = nombre;
     }
 
-    public String getCategoria() {
-        return categoria;
+    public String getDescripcion() {
+        return descripcion;
     }
 
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
-    }
-
-    public double getPrecio() {
-        return precio;
-    }
-
-    public void setPrecio(double precio) {
-        this.precio = precio;
-    }
-
-    public int getStock() {
-        return stock;
-    }
-
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
-    public int getStockMinimo() {
-        return stockMinimo;
-    }
-
-    public void setStockMinimo(int stockMinimo) {
-        this.stockMinimo = stockMinimo;
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
     public String getProveedor() {
@@ -98,78 +54,29 @@ public class Producto {
         this.proveedor = proveedor;
     }
 
-    public int getFila() {
-        return fila;
+    public String getTipo() {
+        return tipo;
     }
 
-    public void setFila(int fila) {
-        this.fila = fila;
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
-    public int getColumna() {
-        return columna;
+    public int getStock() {
+        return stock;
     }
 
-    public void setColumna(int columna) {
-        this.columna = columna;
+    public void setStock(int stock) {
+        this.stock = stock;
     }
 
-    public boolean estaAgotado() {
-        return stock <= 0;
-    }
-
-    public boolean necesitaReposicion() {
-        return stock <= stockMinimo;
-    }
-
-    public String obtenerEstadoStock() {
-        if (stock <= 0) {
-            return ESTADO_AGOTADO;
-        } else if (stock <= stockMinimo) {
-            return ESTADO_BAJO;
-        } else {
-            return ESTADO_OPTIMO;
-        }
-    }
-
-    public double calcularValorTotal() {
-        return precio * stock;
-    }
-
-    /**
-     * Calcula la cantidad sugerida a pedir para alcanzar el doble del stock minimo.
-     */
-    public int calcularCantidadSugeridaPedido() {
-        int objetivo = stockMinimo * 2;
-        if (objetivo < 5) {
-            objetivo = 5;
-        }
-        int faltante = objetivo - stock;
-        return faltante > 0 ? faltante : 0;
-    }
-
-    public boolean tieneUbicacion() {
-        return fila >= 0 && columna >= 0;
-    }
-
-    public String obtenerCodigoUbicacion() {
-        if (!tieneUbicacion()) {
-            return "Sin asignar";
-        }
-        char letraFila = (char) ('A' + fila);
-        return letraFila + String.valueOf(columna + 1);
-    }
-
-    /**
-     * Serializa el producto a una linea separada por punto y coma ";" para archivo TXT.
-     */
-    public String aLineaArchivo() {
-        return codigo + ";" + nombre + ";" + categoria + ";" + precio + ";"
-                + stock + ";" + stockMinimo + ";" + proveedor + ";" + fila + ";" + columna;
+    // Junta los datos separados por punto y coma para guardarlos en el archivo txt
+    public String convertirALinea() {
+        return codigo + ";" + nombre + ";" + descripcion + ";" + proveedor + ";" + tipo + ";" + stock;
     }
 
     @Override
     public String toString() {
-        return codigo + " - " + nombre + " (Stock: " + stock + ")";
+        return codigo + " - " + nombre;
     }
 }

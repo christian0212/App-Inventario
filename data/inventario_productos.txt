@@ -1,16 +1,5 @@
-# codigo;nombre;categoria;precio;stock;stockMinimo;proveedor;fila;columna
-PROD-001;Arroz Costeno 1kg;Abarrotes;4.80;34;12;Alicorp S.A.A.;0;0
-PROD-002;Aceite Primor 1L;Abarrotes;9.50;6;10;Alicorp S.A.A.;0;1
-PROD-003;Fideos Don Vittorio 500g;Abarrotes;3.40;28;10;Alicorp S.A.A.;0;2
-PROD-004;Azucar Rubia Cartavio 1kg;Abarrotes;4.20;0;12;Alicorp S.A.A.;0;3
-PROD-005;Leche Gloria Azul 400g;Lacteos;4.10;42;18;Leche Gloria S.A.;1;0
-PROD-006;Yogurt Gloria Fresa 1L;Lacteos;6.90;5;8;Leche Gloria S.A.;1;1
-PROD-007;Mantequilla Gloria 200g;Lacteos;8.50;14;6;Leche Gloria S.A.;1;2
-PROD-008;Inca Kola 1.5L;Bebidas;6.50;24;10;Corporacion Lindley;2;0
-PROD-009;Agua San Luis 625ml;Bebidas;2.00;48;15;Corporacion Lindley;2;1
-PROD-010;Coca Cola 500ml;Bebidas;3.20;7;12;Corporacion Lindley;2;2
-PROD-011;Detergente Bolivar 800g;Limpieza;10.90;16;8;Distribuidora Lima Sur;3;0
-PROD-012;Lejia Clorox 1L;Limpieza;4.50;3;8;Distribuidora Lima Sur;3;1
-PROD-013;Galletas Soda Field Pack;Snacks;5.20;22;10;Comercial Andina SAC;2;4
-PROD-014;Papas Lays Clasicas;Snacks;2.50;0;10;Comercial Andina SAC;3;3
-PROD-015;Jabon Protex Avena;Higiene;4.90;19;6;Distribuidora Lima Sur;3;2
+1;Arroz Costeno;Bolsa de 1 kg;Alicorp;ABARROTES;20
+2;Leche Gloria;Tarro azul 400g;Gloria;CONSUMO;15
+3;Inca Kola;Botella 1.5 litros;Lindley;BEBIDAS;12
+4;Detergente Bolivar;Bolsa 800g floral;Alicorp;LIMPIEZA;8
+5;Aceite Primor;Botella de 1 litro;Alicorp;ABARROTES;10
